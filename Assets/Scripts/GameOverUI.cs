@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GameOverUI : MonoBehaviour
 {
@@ -10,11 +11,15 @@ public class GameOverUI : MonoBehaviour
         container.gameObject.SetActive(false);
     }
 
-    void Start() {
-        playerHealth.OnPlayerDied += PlayerHealth_OnPlayerDied; 
+    void OnEnable() {
+        playerHealth.OnDied += HealthOnDied;
     }
 
-    void PlayerHealth_OnPlayerDied() {
+    void OnDisable() {
+        playerHealth.OnDied -= HealthOnDied;
+    }
+
+    void HealthOnDied() {
         container.gameObject.SetActive(true);
     }
 }

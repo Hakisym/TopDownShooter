@@ -4,7 +4,7 @@ using UnityEngine;
 public class PlayerHealth : MonoBehaviour,IDamageable
 {
     public event Action<float, float> OnHealthChange;
-    public event Action OnPlayerDied;
+    public event Action OnDied;
     
     [SerializeField] float maxHealth = 100f;
 
@@ -30,6 +30,6 @@ public class PlayerHealth : MonoBehaviour,IDamageable
 
     void Die() {
         IsDead = true;
-        OnPlayerDied?.Invoke();
+        OnDied?.Invoke();
     }
 }

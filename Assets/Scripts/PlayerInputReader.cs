@@ -18,6 +18,8 @@ public class PlayerInputReader : MonoBehaviour
     }
 
     void OnEnable() {
+        GameFlow.OnGameStateChanged += HandleGameStateChanged;
+        
         inputActions.Player.Enable();
 
         inputActions.Player.Reload.started += OnReload;
@@ -25,6 +27,8 @@ public class PlayerInputReader : MonoBehaviour
     }
 
     void OnDisable() {
+        GameFlow.OnGameStateChanged -= HandleGameStateChanged;
+        
         inputActions.Player.Reload.started -= OnReload;
         inputActions.Player.SelectWeapon.started -= OnSelectWeapon;
         
@@ -35,6 +39,17 @@ public class PlayerInputReader : MonoBehaviour
         inputActions.Dispose();
     }
 
+    void HandleGameStateChanged(GameState state) {
+        SetGameplayEnabled(state is GameState.Playing or GameState.WaveClear);
+    }
+
+    void SetGameplayEnabled(bool enable) {
+        if (enable)
+            inputActions.Player.Enable();
+        else
+            inputActions.Player.Disable();
+    }
+    
     void OnReload(InputAction.CallbackContext context) {
         Reload.Invoke();
     }

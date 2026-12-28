@@ -13,11 +13,18 @@ public class WaveInfoUI : MonoBehaviour
     [SerializeField] TextMeshProUGUI enemyText;
     [SerializeField] TextMeshProUGUI restTimeText;
 
-    void Start() {
+    void OnEnable() {
         waveDirector.OnWaveBegin += WaveDirector_OnWaveBegin;
         waveDirector.OnWaveClear += WaveDirector_OnWaveClear;
         waveDirector.OnRemainingEnemiesChanged += UpdateEnemyInfo;
         waveDirector.OnRestTimeChanged += UpdateRestTimeInfo;
+    }
+    
+    void OnDisable() {
+        waveDirector.OnWaveBegin -= WaveDirector_OnWaveBegin;
+        waveDirector.OnWaveClear -= WaveDirector_OnWaveClear;
+        waveDirector.OnRemainingEnemiesChanged -= UpdateEnemyInfo;
+        waveDirector.OnRestTimeChanged -= UpdateRestTimeInfo;
     }
 
     void WaveDirector_OnWaveClear() {

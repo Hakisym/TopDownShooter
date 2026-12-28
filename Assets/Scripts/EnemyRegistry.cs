@@ -14,8 +14,12 @@ public class EnemyRegistry : MonoBehaviour
         enemies = new List<EnemyController>();
     }
 
-    void Start() {
+    void OnEnable() {
         waveDirector.OnWaveClear += WaveDirector_OnWaveClear;
+    }
+
+    void OnDisable() {
+        waveDirector.OnWaveClear -= WaveDirector_OnWaveClear;
     }
 
     void WaveDirector_OnWaveClear() {

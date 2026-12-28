@@ -18,8 +18,12 @@ public class PlayerHurtUI : MonoBehaviour
         SetAlpha(0f);
     }
 
-    void Start() {
+    void OnEnable() {
         playerHealth.OnHealthChange += PlayHurtVignette;
+    }
+
+    void OnDisable() {
+        playerHealth.OnHealthChange -= PlayHurtVignette;
     }
 
     void PlayHurtVignette(float cur, float max) {

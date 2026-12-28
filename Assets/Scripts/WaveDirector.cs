@@ -3,9 +3,10 @@ using UnityEngine;
 
 public class WaveDirector : MonoBehaviour
 {
-    public event Action<int> OnRemainingEnemiesChanged;
-    public event Action OnWaveClear;
     public event Action<int, int> OnWaveBegin;
+    public event Action OnWaveClear;
+    public event Action OnAllWavesCleared;
+    public event Action<int> OnRemainingEnemiesChanged;
     public event Action<float> OnRestTimeChanged;
     
     [SerializeField] Wave[] waves;
@@ -19,6 +20,13 @@ public class WaveDirector : MonoBehaviour
     float spawnTimer;
     float restTimer;
 
+    bool isResting;
+    bool finished;
+    
+    void OnEnable() => GameFlow.OnGameStateChanged += HandleGameStateChanged;
+
+    void OnDisable() => GameFlow.OnGameStateChanged -= HandleGameStateChanged;
+
     void Start() {
         if (waves.Length > 0)
             BeginWave(0);
@@ -26,21 +34,28 @@ public class WaveDirector : MonoBehaviour
 
     void Update() {
         // 所有波次结束
-        if (currentWaveIndex >= waves.Length) 
+        if (finished || currentWaveIndex >= waves.Length)
             return;
 
         // 波间休整
-        if (restTimer > 0f) {
+        if (isResting) {
             restTimer -= Time.deltaTime;
             OnRestTimeChanged?.Invoke(restTimer);
 
             // 休整结束
-            if (restTimer <= 0f)
+            if (restTimer <= 0f) {
+                isResting = false;
                 BeginWave(currentWaveIndex + 1);
+            }
             
             return;
         }
         
+        // 更新刷怪逻辑
+        WaveSpawnTick();
+    }
+
+    void WaveSpawnTick() {
         Wave wave = waves[currentWaveIndex];
 
         NotifyRemainingEnemies();
@@ -63,13 +78,23 @@ public class WaveDirector : MonoBehaviour
         totalSpawnCount++;
         spawnTimer = wave.SpawnInterval;
     }
+    
+    void HandleGameStateChanged(GameState state) {
+        enabled =
+            state is GameState.Playing or GameState.WaveClear;
+    }
 
     void BeginRest() {
-        // 还有下一波才进入休整
-        if (currentWaveIndex >= waves.Length - 1)
+        // 最后一波完成，游戏胜利
+        if (currentWaveIndex >= waves.Length - 1) {
+            finished = true;
+            OnAllWavesCleared?.Invoke();
             return;
-        
+        }
+
+        isResting = true;
         restTimer = waves[currentWaveIndex].restDuration;
+        
         OnRestTimeChanged?.Invoke(restTimer);
         OnWaveClear?.Invoke();
     }
@@ -78,6 +103,8 @@ public class WaveDirector : MonoBehaviour
         currentWaveIndex = index;
         totalSpawnCount = 0;
         spawnTimer = 0f;
+
+        lastRemainingCount = -1;
 
         OnWaveBegin?.Invoke(currentWaveIndex, waves.Length);
         NotifyRemainingEnemies();

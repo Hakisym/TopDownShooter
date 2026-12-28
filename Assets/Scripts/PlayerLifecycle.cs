@@ -8,10 +8,10 @@ public class PlayerLifecycle : MonoBehaviour
     [SerializeField] Transform weaponSocket;
     
     void Start() {
-        playerHealth.OnPlayerDied += HandlePlayerDeath;
+        playerHealth.OnDied += HandleDeath;
     }
 
-    void HandlePlayerDeath() {
+    void HandleDeath() {
         GetComponent<CharacterController>().enabled = false;
         
         foreach (var script in GetComponents<MonoBehaviour>()) {

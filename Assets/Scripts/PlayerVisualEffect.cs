@@ -8,7 +8,7 @@ public class PlayerVisualEffect : MonoBehaviour
     [SerializeField] Transform effectSpawnPoint;
 
     void Start() {
-        playerHealth.OnPlayerDied += SpawnDeathParticles;
+        playerHealth.OnDied += SpawnDeathParticles;
     }
 
     void SpawnDeathParticles() {
